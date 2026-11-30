@@ -363,3 +363,11 @@ test('manualOptions: jede angebotene Partie wird beim Eintragen übernommen', ()
     }
   }
 });
+
+test('Öffnet Box 2 gibt auch See ins Spiel, wenn der Weg über Kreuzung führt', () => {
+  const c = computeSakuraCampaign(decide(raw([sheet(1, 410)]), 'Kreuzung'));
+  assert.equal(c.boxGames[2], 1);
+  assert.equal(c.unlockGames.strassenkreuzung, 1);
+  assert.equal(c.unlockGames.see, undefined);
+  assert.ok(c.received.has('see'));
+});

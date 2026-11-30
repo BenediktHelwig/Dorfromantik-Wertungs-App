@@ -1,5 +1,6 @@
 // Wertungsblatt der Variante Sakura: Felder, Summen, Prüfung.
-// Spezifikation: docs/wertungsblatt-sakura.md, docs/entscheidungen.md (Schritt 3, Punkte 3 und 10).
+// Spezifikation: docs/wertungsblatt-sakura.md, docs/entscheidungen.md (Schritt 3, Punkte 3 und 10; Heiße Quellen:
+// Korrektur vom 30.11.2026).
 //
 // Der Spieler trägt alle Zellen von Hand ein, die App rechnet die Summen. Freigespielte Einträge und die
 // Spalten Rundum und 7er-Aufträge sind erst ab der Partie nach ihrer Freischaltung offen (campaign.js

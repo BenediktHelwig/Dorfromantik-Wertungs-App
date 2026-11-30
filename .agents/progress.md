@@ -5,10 +5,18 @@
 
 Kein weiterer Schritt in `dorfromantik-crew/docs/STEPS.md`.
 
+Seit dem Merge von PR #5 (27.11.2026) ist `main` vollständig.
+
+Nach Schritt 4:
+- 30.11.2026: Korrektur der Sakura-Freischaltungen, `fix/sakura-freischaltung`,
+  https://github.com/BenediktHelwig/Dorfromantik-Wertungs-App/pull/6 (Basis: main). Regeln: `docs/entscheidungen.md`,
+  Abschnitt 30.11.2026.
+
 Offen, nur durch Benedikt:
-- Pull Requests in der Reihenfolge #1 bis #4 mit Merge-Commit statt Squash mergen.
-- App nach `INSTALL.md` auf dem Heimserver einrichten, HTTPS einrichten, auf Android und iPhone installieren und über VPN prüfen.
-- `docs/img20261121_09333031.jpg` (Foto des Sakura-Bogens) liegt untracked im Repo, nicht committen ohne Rückfrage.
+- PR #6 testen, mergen und die App auf dem Server aktualisieren. Vorher die Daten sichern, Hinweise zu Altdaten stehen
+  im Pull Request.
+- Die Oberfläche ist für die Korrektur nicht im Browser geprüft, vor allem die zwei Felder für Heiße Quellen.
+- Android prüfen (installiert auf TrueNAS, auf iOS genutzt).
 
 Hinweise für spätere Arbeiten:
 - Die Vue-Komponenten haben keine automatischen Tests (nur `src/flow.js`, `pwa/sw.js` und die Integrationstests gegen den Container).

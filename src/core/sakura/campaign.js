@@ -1,5 +1,6 @@
 // Kampagnenblatt der Variante Sakura: alles wird aus den Rohdaten neu berechnet (Rohdaten-Prinzip).
-// Regeln: docs/freischaltregeln-sakura.md, docs/fortschrittsbaum-sakura.md, docs/entscheidungen.md (Schritt 3).
+// Regeln: docs/freischaltregeln-sakura.md, docs/fortschrittsbaum-sakura.md, docs/entscheidungen.md (Schritt 3;
+// Vorrang hat die Korrektur vom 30.11.2026).
 //
 // Rohdaten: Wertungsblätter, Entscheidungen im Baum (mit Spur), Wahl des Blütensammlers, Partieende-Einträge
 // (Blüten-Ausgaben, Kalligraph, Bestätigungen) und manuelle Erfüllungen. Die Partien werden in Spielreihenfolge

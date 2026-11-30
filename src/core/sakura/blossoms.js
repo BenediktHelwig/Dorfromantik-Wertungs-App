@@ -1,5 +1,6 @@
 // Kirschblüten: Ausgabe-Budget und Eintrag am Partieende.
-// Regeln: docs/freischaltregeln-sakura.md (Kirschblüten, Ablauf am Partieende), docs/entscheidungen.md (Schritt 3).
+// Regeln: docs/freischaltregeln-sakura.md (Kirschblüten, Ablauf am Partieende), docs/entscheidungen.md (Schritt 3;
+// Vorrang hat die Korrektur vom 30.11.2026).
 //
 // Die gesammelten Blüten (Wertungsblatt) zählen vollständig als Punkte und bleiben unverändert. Daneben legt die App
 // ein Ausgabe-Budget mit demselben Wert an; alle Ausgaben werden davon abgezogen, ein Rest verfällt am Partieende.

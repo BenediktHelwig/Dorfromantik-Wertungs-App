@@ -1,5 +1,6 @@
 // Erfolgsliste Sakura ("Eure Erfolge", 41 Einträge wie auf dem Kampagnenbogen).
-// Quelle: docs/freischaltregeln-sakura.md, docs/entscheidungen.md (Schritt 3, Punkt 2).
+// Quelle: docs/freischaltregeln-sakura.md, docs/entscheidungen.md (Schritt 3, Punkt 2; Vorrang hat die
+// Korrektur vom 30.11.2026).
 //
 // Art der Freischaltung (kind):
 //   direct  – kommt direkt mit dem Öffnen der Box (Rundumaufträge, Kirschblüten)
@@ -101,7 +102,7 @@ const TASKS = {
 
 /**
  * Fehlende Punkte der Aufgabe einer Karte.
- * @returns {number|null|undefined} 0 = erfüllt, null = nicht mehr auffüllbar, undefined = keine Punkteaufgabe
+ * @returns {number|null|undefined} 0 = erfüllt, null = nicht mehr erreichbar, undefined = keine Punkteaufgabe
  */
 export function taskGap(id, sheet) {
   return TASKS[id]?.(sheet);

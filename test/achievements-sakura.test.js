@@ -1,7 +1,8 @@
 // Erfolgsliste Sakura: docs/freischaltregeln-sakura.md, docs/entscheidungen.md (Schritt 3, Punkt 2).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SAKURA_ACHIEVEMENTS, COLLECTORS, taskGap } from '../src/core/sakura/achievements.js';
+import * as achievements from '../src/core/sakura/achievements.js';
+const { SAKURA_ACHIEVEMENTS, COLLECTORS, taskGap } = achievements;
 import { SAKURA_GRAPH } from '../src/core/sakura/progressTree.js';
 import { SAKURA_BONUSES, createSakuraSheet } from '../src/core/sakura/scoresheet.js';
 
@@ -24,10 +25,10 @@ const KINDS = {
   ],
   auto: [
     'lagerhaus', 'gourmet', 'haendler', 'koiKennerin', 'pilger', 'vogelfreundin', 'dekretDesKaisers', 'daimyo',
-    'kleineWolken', 'poet',
+    'kleineWolken', 'poet', 'badendeAffen',
   ],
   confirm: ['meisterpruefung', 'ochsenkarrenHandelsposten', 'schiffAnlegestelle'],
-  manual: ['sackgasse', 'staudamm', 'badendeAffen', 'dorfUndReis', 'kirschbaumUndDorf', 'reisUndKirschbaum', 'bunteFahne'],
+  manual: ['sackgasse', 'staudamm', 'dorfUndReis', 'kirschbaumUndDorf', 'reisUndKirschbaum', 'bunteFahne'],
 };
 
 test('Die Erfolgsliste hat die 41 Einträge des Kampagnenbogens', () => {
@@ -76,6 +77,10 @@ test('Die fünf Blütensammler zur Auswahl; die Teemeisterin gehört nicht dazu'
   assert.ok(!COLLECTORS.includes('teemeisterin'));
 });
 
+test('Mit Blüten auffüllen lassen sich nur die fünf Blütensammler', () => {
+  assert.deepEqual([...achievements.FILLABLE].sort(), ['gourmet', 'haendler', 'koiKennerin', 'pilger', 'vogelfreundin']);
+});
+
 // Schwellen: je (gap bei Schwelle−1) = 1 und (gap bei Schwelle) = 0
 
 const THRESHOLDS = [
@@ -89,7 +94,8 @@ const THRESHOLDS = [
   ['dekretDesKaisers', 12, (s, v) => { s.bonuses.tempel.points = v; }],
   ['daimyo', 169, (s, v) => { s.orders.kirschbaum = v - 18; s.orders.rundum = 10; s.orders.sieben = 8; }],
   ['kleineWolken', 300, (s, v) => { s.orders.kirschbaum = v; }],
-  ['ochsenkarrenHandelsposten', 300, (s, v) => { s.orders.kirschbaum = v; }],
+  ['badendeAffen', 6, (s, v) => { s.bonuses.heisseQuellen.points = v; }],
+  ['ochsenkarrenHandelsposten', 200, (s, v) => { s.orders.kirschbaum = v; }],
   ['schiffAnlegestelle', 200, (s, v) => { s.orders.kirschbaum = v; }],
 ];
 
@@ -102,6 +108,10 @@ for (const [id, min, set] of THRESHOLDS) {
 
 test('Lagerhaus zählt nur die Zelle Rundum der Zeile Aufträge, nicht den Bonus für längste Straße/Fluss', () => {
   assert.equal(taskGap('lagerhaus', sheetWith((s) => { s.orders.rundum = 14; s.flags.rundum = 4; })), 4);
+});
+
+test('Badende Affen zählt nur die Zeile „abgeschlossen“, nicht die Punkte aus Rundumaufträgen', () => {
+  assert.equal(taskGap('badendeAffen', sheetWith((s) => { s.bonuses.heisseQuellen.points = 3; s.bonuses.heisseQuellen.rundum = 9; })), 3);
 });
 
 test('Daimyo zählt die ganze Zeile Aufträge, keine Fahnen', () => {

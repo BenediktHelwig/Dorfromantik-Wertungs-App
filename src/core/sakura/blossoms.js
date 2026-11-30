@@ -8,7 +8,7 @@
 //   entry = { kalligraph?: { surrounded, extra, paid }, stars?, bigStar?, fills?: [id], confirmed?: [id],
 //             flips?: [id], freeSpend? }
 
-import { SAKURA_ACHIEVEMENTS, taskGap } from './achievements.js';
+import { SAKURA_ACHIEVEMENTS, FILLABLE, taskGap } from './achievements.js';
 
 export const BLOSSOM_COSTS = Object.freeze({ masterExam: 10, flip: 5, kalligraphField: 10, bigStar: 30 });
 
@@ -39,6 +39,11 @@ export function evaluateGameEnd({ sheet, received, unlockGames, entry = {}, flip
   const errors = [];
   let spent = 0;
 
+  // Auffüllen mit Blüten gibt es nur bei den Blütensammlern.
+  for (const id of entry.fills ?? []) {
+    if (!FILLABLE.includes(id)) errors.push(`${labelOf(id)}: lässt sich nicht mit Blüten auffüllen`);
+  }
+
   // Karten mit Aufgabe.
   const free = [];
   const paid = [];
@@ -49,9 +54,9 @@ export function evaluateGameEnd({ sheet, received, unlockGames, entry = {}, flip
     const master = card.id === 'meisterpruefung' ? BLOSSOM_COSTS.masterExam : 0;
     if (gap === 0 && confirmed) {
       if (master > 0) { spent += master; paid.push(card.id); } else free.push(card.id);
-    } else if ((entry.fills ?? []).includes(card.id) && confirmed) {
-      if (gap === null) errors.push(`${card.label}: hat schon mehr Punkte als verlangt, lässt sich nicht auffüllen`);
-      else { spent += gap + master; paid.push(card.id); }
+    } else if (FILLABLE.includes(card.id) && (entry.fills ?? []).includes(card.id)) {
+      spent += gap;
+      paid.push(card.id);
     }
   }
 

@@ -27,13 +27,17 @@ export const LOCKABLE_COLUMNS = Object.freeze(['rundum', 'sieben']);
 export const MAX_BLOSSOMS = 50;
 
 /**
- * Freigespielt-Einträge (14). Die id entspricht der Erfolgskarte in "Eure Erfolge".
- * @type {readonly {id: string, label: string, hint: string}[]}
+ * Freigespielt-Einträge (14). Die id entspricht der Erfolgskarte in "Eure Erfolge". `second` ist eine zweite
+ * Zeile desselben Eintrags (Heiße Quellen: „abgeschlossen“ in `points`, Rundumaufträge in `rundum`).
+ * @type {readonly {id: string, label: string, hint: string, second?: {key: string, label: string, hint: string}}[]}
  */
 export const SAKURA_BONUSES = Object.freeze([
   { id: 'kirschblueten', label: 'Kirschblüten (gesammelt)', hint: '1 je Blüte, max. 50' },
   { id: 'tempel', label: 'Tempel', hint: 'passend umschlossen = 6' },
-  { id: 'heisseQuellen', label: 'Heiße Quellen', hint: 'abgeschlossen = 3, 3 je Rundumauftrag' },
+  {
+    id: 'heisseQuellen', label: 'Heiße Quellen', hint: 'abgeschlossen = 3',
+    second: { key: 'rundum', label: 'Heiße Quellen: Rundumaufträge', hint: '3 je angrenzendem Rundumauftrag' },
+  },
   { id: 'bruecken', label: 'Brücken', hint: 'längster Fluss = 5 je Brücke' },
   { id: 'tore', label: 'Tore', hint: 'längste Straße = 5 je Tor' },
   { id: 'einsiedler', label: 'Einsiedler', hint: '3 je freier Kante' },
@@ -64,7 +68,9 @@ export function createSakuraSheet({ gameNumber, date, unlockedBonusIds = [], unl
     orders: zeroMap(ORDER_COLUMNS),
     flags: zeroMap(FLAG_COLUMNS),
     columns: Object.fromEntries(LOCKABLE_COLUMNS.map((c) => [c, columns.has(c)])),
-    bonuses: Object.fromEntries(SAKURA_BONUSES.map((b) => [b.id, { unlocked: unlocked.has(b.id), points: 0 }])),
+    bonuses: Object.fromEntries(SAKURA_BONUSES.map((b) => [
+      b.id, { unlocked: unlocked.has(b.id), points: 0, ...(b.second ? { [b.second.key]: 0 } : {}) },
+    ])),
     activated: [], // in dieser Partie eingesetzte *-Karten (Geschenk, Reiskuchen, Umtrunk)
   };
 }
@@ -79,7 +85,8 @@ const open = (sheet, column) => !LOCKABLE_COLUMNS.includes(column) || sheet.colu
 export function computeSakuraTotals(sheet) {
   const s1 = sum(ORDER_COLUMNS.filter((c) => open(sheet, c)).map((c) => sheet.orders[c]));
   const s2 = sum(FLAG_COLUMNS.filter((c) => open(sheet, c)).map((c) => sheet.flags[c]));
-  const s3 = sum(Object.values(sheet.bonuses).filter((b) => b.unlocked).map((b) => b.points));
+  // Blätter von vor der zweiten Zeile haben `rundum` nicht.
+  const s3 = sum(Object.values(sheet.bonuses).filter((b) => b.unlocked).map((b) => b.points + (b.rundum ?? 0)));
   return { s1, s2, s3, total: s1 + s2 + s3 };
 }
 
@@ -105,10 +112,14 @@ export function validateSakuraSheet(sheet, { activatable } = {}) {
     const used = sheet.orders[column] !== 0 || (column in sheet.flags && sheet.flags[column] !== 0);
     if (!open(sheet, column) && used) errors.push(`${COLUMN_LABELS[column]}: noch nicht freigespielt, Felder müssen 0 sein`);
   }
-  for (const { id, label } of SAKURA_BONUSES) {
+  for (const { id, label, second } of SAKURA_BONUSES) {
     const bonus = sheet.bonuses[id];
-    check(bonus.points, label);
-    if (!bonus.unlocked && bonus.points !== 0) errors.push(`${label}: noch nicht freigespielt, Punkte müssen 0 sein`);
+    const lines = [[bonus.points, label]];
+    if (second) lines.push([bonus[second.key] ?? 0, second.label]);
+    for (const [value, name] of lines) {
+      check(value, name);
+      if (!bonus.unlocked && value !== 0) errors.push(`${name}: noch nicht freigespielt, Punkte müssen 0 sein`);
+    }
   }
   if (sheet.bonuses.kirschblueten.points > MAX_BLOSSOMS) {
     errors.push(`Kirschblüten (gesammelt): höchstens ${MAX_BLOSSOMS} pro Partie`);

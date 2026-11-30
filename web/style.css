@@ -31,8 +31,9 @@ select:disabled { background: #eee9de; }
 .unlock .hint { margin: 0; font-size: 0.75rem; }
 
 .bonuses { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.5rem; }
-.bonus { display: flex; align-items: flex-end; gap: 0.5rem; }
+.bonus { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem; }
 .bonus label { flex: 1; min-width: 0; }
+.bonus label + label { flex-basis: 100%; }
 .bonus.locked { opacity: 0.55; }
 
 .subtotal { text-align: right; font-weight: 600; margin: 0; }

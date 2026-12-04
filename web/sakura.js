@@ -7,7 +7,7 @@ import {
   ORDER_COLUMNS, FLAG_COLUMNS, COLUMN_LABELS, SAKURA_BONUSES,
   createSakuraSheet, computeSakuraTotals, validateSakuraSheet,
 } from '../src/core/sakura/scoresheet.js';
-import { SAKURA_ACHIEVEMENTS, taskGap } from '../src/core/sakura/achievements.js';
+import { SAKURA_ACHIEVEMENTS, FILLABLE, taskGap } from '../src/core/sakura/achievements.js';
 import { SAKURA_GRAPH } from '../src/core/sakura/progressTree.js';
 import { computeSakuraCampaign } from '../src/core/sakura/campaign.js';
 import { blossomBudget, STAR_CARDS } from '../src/core/sakura/blossoms.js';
@@ -102,7 +102,10 @@ export function openSakura(host, env) {
     const open = campaign ? computed.unlockedForNext : { bonusIds: [], columns: [] };
     for (const [id, bonus] of Object.entries(sheet.bonuses)) {
       bonus.unlocked = open.bonusIds.includes(id);
-      if (!bonus.unlocked) bonus.points = 0;
+      if (!bonus.unlocked) {
+        bonus.points = 0;
+        if ('rundum' in bonus) bonus.rundum = 0;
+      }
     }
     for (const column of Object.keys(sheet.columns)) {
       sheet.columns[column] = open.columns.includes(column);
@@ -184,11 +187,13 @@ export function openSakura(host, env) {
         el('div', { className: 'grid' }, ...FLAG_COLUMNS.map((c) => field(COLUMN_LABELS[c], sheet.flags, c, c in sheet.columns && !sheet.columns[c]))),
         el('p', { className: 'subtotal' }, 'S2 = ', el('output', { id: 'sk-s2', value: 0 }))),
       el('section', {}, el('h2', { textContent: 'Freigespielt' }),
-        el('div', { className: 'bonuses' }, ...SAKURA_BONUSES.map(({ id, label, hint }) => {
+        el('div', { className: 'bonuses' }, ...SAKURA_BONUSES.map(({ id, label, hint, second }) => {
           const bonus = sheet.bonuses[id];
+          const line = (text, key) => numberField(text, bonus[key], (v) => { bonus[key] = v; update(); }, { disabled: !bonus.unlocked });
           return el('div', { className: bonus.unlocked ? 'bonus' : 'bonus locked' },
             el('input', { type: 'checkbox', checked: bonus.unlocked, disabled: true, title: 'freigespielt' }),
-            numberField(`${label} (${hint})`, bonus.points, (v) => { bonus.points = v; update(); }, { disabled: !bonus.unlocked }));
+            line(`${label} (${hint})`, 'points'),
+            second && line(`${second.label} (${second.hint})`, second.key));
         })),
         el('p', { className: 'subtotal' }, 'S3 = ', el('output', { id: 'sk-s3', value: 0 }))),
     );
@@ -290,7 +295,7 @@ export function openSakura(host, env) {
     for (const a of open) {
       const gap = taskGap(a.id, norm);
       if (a.kind === 'confirm') section.append(checkbox(`${a.label}: erfüllt (${a.condition})`, (draft.confirmed ?? []).includes(a.id), (on) => list('confirmed', a.id, on)));
-      if (budget > 0 && typeof gap === 'number' && gap > 0) {
+      if (budget > 0 && FILLABLE.includes(a.id) && gap > 0) {
         section.append(checkbox(`${a.label}: ${gap} fehlende Punkte mit Blüten auffüllen`, (draft.fills ?? []).includes(a.id), (on) => list('fills', a.id, on)));
       }
     }

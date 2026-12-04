@@ -1,0 +1,202 @@
+{
+  "meta": {
+    "titel": "Sakura – Wann wird was freigeschaltet",
+    "sprache": "de",
+    "version": 2,
+    "hinweis_namen": "In EE heißt die Karte 'Kreuzung' (Kreispfad) 'Straßenkreuzung' (kuerzel SK). 'KBL' bezeichnet hier die Erfolgskarte Kirschblüten; die Spielwährung Kirschblüten wird nur bei MP als 'waehrung_kbl' verwendet."
+  },
+  "begriffe": {
+    "kreuz_in_EE": "Karte gehört ab sofort zum Spielmaterial. Ihre Fähigkeit ist noch nicht nutzbar.",
+    "freigeschaltet": "Neben dem Namen der Karte im Bereich EE ist die Spielnummer eingetragen. Ab der nachfolgenden Partie gilt die Fähigkeit.",
+    "gruppen_addition": "Auftragspunkte des Typs + Punkte der zugehörigen Fahne bzw. des längsten Flusses/der längsten Straße. Bei RUA zusätzlich +2 je an längsten Fluss/Straße angrenzend.",
+    "mögliche_auftragspunkte": [4, 4, 5, 5, 6, 6]
+  },
+  "oeffnungen": [
+    { "id": "OEB1", "name": "ÖB1", "oeffnet": "box1", "ausgeloest_durch": "Kreuz in EE (ausgekreuzt)" },
+    { "id": "OEB2", "name": "ÖB2", "oeffnet": "box2", "ausgeloest_durch": "Kreuz im Kreispfad (ausgekreuzt)" },
+    { "id": "OEB3", "name": "ÖB3", "oeffnet": "box3", "ausgeloest_durch": "Kreuz in EE (ausgekreuzt)" },
+    { "id": "OEB5", "name": "ÖB5", "oeffnet": "box5", "ausgeloest_durch": "Erfüllung Karte MP" },
+    { "id": "OEB6", "name": "ÖB6", "oeffnet": "box6", "ausgeloest_durch": "Erfüllung Karte BA" }
+  ],
+  "freischaltungsarten": {
+    "kampagnenblatt": {
+      "schritte": [
+        "Kreuz öffnet die Box (Karten kommen ins Spiel, noch nicht freigeschaltet)",
+        "Spieler wählt auf dem KB einen Weg",
+        "Im Folgespiel wird per Kreuz im jeweiligen Pfad die Karte freigeschaltet (Spielnummer in EE)"
+      ],
+      "bedeutung": "freigeschaltet"
+    },
+    "aufgabe": {
+      "schritte": [
+        "Box wird geöffnet (Kreuz in EE, Karte gehört zum Spielmaterial)",
+        "Spieler erfüllt die Aufgabe der Karte",
+        "Karte wird freigeschaltet"
+      ],
+      "bedeutung": "kreuz_in_EE"
+    }
+  },
+  "boxen": [
+    { "id": "box1", "oeffnet_durch": "OEB1" },
+    { "id": "box2", "oeffnet_durch": "OEB2" },
+    { "id": "box3", "oeffnet_durch": "OEB3" },
+    { "id": "box4", "oeffnet_durch": null, "hinweis": "BA kommt ins Spiel, wenn HQ freigeschaltet ist" },
+    { "id": "box5", "oeffnet_durch": "OEB5" },
+    { "id": "box6", "oeffnet_durch": "OEB6" }
+  ],
+  "kampagnenblatt": {
+    "kreispfad": {
+      "box2": [
+        { "name": "Kreuzung", "ee_name": "Straßenkreuzung", "kuerzel": "SK" },
+        { "name": "See" }
+      ],
+      "box4": [
+        { "name": "Tempel" },
+        { "name": "Heiße Quellen", "kuerzel": "HQ" },
+        { "name": "Tore" },
+        { "name": "Einsiedler" },
+        { "name": "Kartograph" },
+        { "name": "Kontor" },
+        { "name": "Fujiyama" },
+        { "name": "Brücken" },
+        { "name": "Kalligraph" },
+        { "name": "Sternwarte" }
+      ]
+    },
+    "bluetenpfad": {
+      "box3": [
+        { "name": "Geschenk", "kuerzel": "GSK" },
+        { "name": "Reiskuchen", "kuerzel": "RK" },
+        { "name": "Sumoringer", "kuerzel": "SR" },
+        { "name": "Umtrunk", "kuerzel": "UK" },
+        { "name": "Reisbäuerin", "kuerzel": "RB" },
+        { "name": "Moossammlerin", "kuerzel": "MS" },
+        { "name": "Teemeisterin", "kuerzel": "TM" }
+      ]
+    }
+  },
+  "aufgabenkarten": [
+    {
+      "box": "box1", "name": "Lagerhaus", "kuerzel": "LH",
+      "bedingung": { "typ": "und", "teile": [
+        { "typ": "anzahl_auftraege", "kategorie": "RUA", "min": 4 },
+        { "typ": "wertung_summe", "kategorie": "RUA", "ueber_punkte": 18, "eingabe": "Wertungsblatt" }
+      ] }
+    },
+    {
+      "box": "box2", "name": "Sackgasse", "kuerzel": "SG",
+      "bedingung": { "typ": "gebiet_abgeschlossen", "gebiet": "strasse", "min_plaettchen": 8, "beide_enden_abgeschlossen": true },
+      "eintragung": "manuell bei der Spielwertung"
+    },
+    {
+      "box": "box2", "name": "Staudamm", "kuerzel": "SD",
+      "bedingung": { "typ": "gebiet_abgeschlossen", "gebiet": "fluss", "min_plaettchen": 8, "beide_enden_abgeschlossen": true },
+      "eintragung": "manuell bei der Spielwertung"
+    },
+    {
+      "box": "box3", "name": "Kirschblüten", "kuerzel": "KBL",
+      "bedingung": { "typ": "direkt", "ausloeser": "Kreuz bei ÖB3 durch aktuelle Wertung; dann Spielnummer bei KBL" },
+      "schaltet_ohne_aufgabe_frei": {
+        "anzahl": 1,
+        "auswahl": ["GM", "Pilger", "KK", "Händler", "VF"],
+        "wirkung": "Spielnummer von KBL wird bei der gewählten Karte eingetragen"
+      }
+    },
+    {
+      "box": "box3", "name": "Gourmet", "kuerzel": "GM",
+      "bedingung_oder": [
+        { "typ": "gruppen_addition", "kategorien": ["DA", "DF"], "min_punkte": 45 },
+        { "typ": "gewaehlt_durch_karte", "karte": "KBL" }
+      ]
+    },
+    {
+      "box": "box3", "name": "Pilger", "kuerzel": null,
+      "bedingung_oder": [
+        { "typ": "gruppen_addition", "kategorien": ["KA", "KF"], "min_punkte": 45 },
+        { "typ": "gewaehlt_durch_karte", "karte": "KBL" }
+      ]
+    },
+    {
+      "box": "box3", "name": "Koi-Kennerin", "kuerzel": "KK",
+      "bedingung_oder": [
+        { "typ": "gruppen_addition", "kategorien": ["FA", "LF"], "min_punkte": 40 },
+        { "typ": "gewaehlt_durch_karte", "karte": "KBL" }
+      ]
+    },
+    {
+      "box": "box3", "name": "Händler", "kuerzel": null,
+      "bedingung_oder": [
+        { "typ": "gruppen_addition", "kategorien": ["SA", "LS"], "min_punkte": 40 },
+        { "typ": "gewaehlt_durch_karte", "karte": "KBL" }
+      ]
+    },
+    {
+      "box": "box3", "name": "Vogelfreundin", "kuerzel": "VF",
+      "bedingung_oder": [
+        { "typ": "gruppen_addition", "kategorien": ["RA", "RF"], "min_punkte": 45 },
+        { "typ": "gewaehlt_durch_karte", "karte": "KBL" }
+      ]
+    },
+    {
+      "box": "box3", "name": "Meisterprüfung", "kuerzel": "MP",
+      "bedingung": { "typ": "und", "teile": [
+        { "typ": "gesamtpunkte", "min": 250 },
+        { "typ": "bezahlen", "waehrung_kbl": 10 }
+      ] },
+      "loest_aus": "OEB5"
+    },
+    {
+      "box": "box4", "name": "Badende Affen", "kuerzel": "BA",
+      "kommt_ins_spiel": "wenn HQ freigeschaltet",
+      "bedingung": { "typ": "punkte_aus_gebiet", "gebiet": "HQ", "status": "abgeschlossen", "min_punkte": 6, "angrenzende_abgeschlossene_RUA_zaehlen": false },
+      "eintragung": "automatisch, wenn im WB bei HQ (abgeschlossen=3) 6 Pkt eingetragen werden",
+      "loest_aus": "OEB6"
+    },
+    {
+      "box": "box5", "name": "Dekret des Kaisers", "kuerzel": "DDK",
+      "bedingung": { "typ": "punkte_mit_karte", "karte": "Tempel", "min_punkte": 12 }
+    },
+    {
+      "box": "box5", "name": "Dorf & Reis", "kuerzel": "DR",
+      "bedingung": { "typ": "abgeschlossene_gebiete", "gebiet": "dorf", "min_anzahl": 5, "min_plaettchen_je_gebiet": 2, "zeitpunkt": "spielende" }
+    },
+    {
+      "box": "box5", "name": "Kirschbaum & Dorf", "kuerzel": "KD",
+      "bedingung": { "typ": "abgeschlossene_gebiete", "gebiet": "kirschbaum", "min_anzahl": 5, "min_plaettchen_je_gebiet": 2, "zeitpunkt": "spielende" }
+    },
+    {
+      "box": "box5", "name": "Reis & Kirschbaum", "kuerzel": "RKB",
+      "bedingung": { "typ": "abgeschlossene_gebiete", "gebiet": "reis", "min_anzahl": 5, "min_plaettchen_je_gebiet": 2, "zeitpunkt": "spielende" }
+    },
+    {
+      "box": "box6", "name": "Bunte Fahnen", "kuerzel": "BF",
+      "bedingung": { "typ": "punkte_aus_gebiet", "gebiet": "fahnengebiet", "status": "abgeschlossen", "min_punkte": 30 }
+    },
+    {
+      "box": "box6", "name": "Daimyo", "kuerzel": "DY",
+      "bedingung": { "typ": "punkte_durch", "quelle": "auftraege", "min_punkte": 169 }
+    },
+    {
+      "box": "box6", "name": "Kleine Wolke", "kuerzel": "KW",
+      "bedingung": { "typ": "gesamtpunkte", "min": 300 }
+    },
+    {
+      "box": "box6", "name": "Ochsenkarren und Handelsposten", "kuerzel": "OKHP",
+      "bedingung": { "typ": "und", "teile": [
+        { "typ": "gesamtpunkte", "min": 200 },
+        { "typ": "gebiet_laenge", "gebiet": "strasse", "min_plaettchen": 12 }
+      ] }
+    },
+    {
+      "box": "box6", "name": "Poet", "kuerzel": null,
+      "bedingung": { "typ": "punkte_mit_karte", "karte": "Tempel", "genau_punkte": 18 }
+    },
+    {
+      "box": "box6", "name": "Schiff und Anlegestelle", "kuerzel": "SAS",
+      "bedingung": { "typ": "und", "teile": [
+        { "typ": "gesamtpunkte", "min": 200 },
+        { "typ": "gebiet_laenge", "gebiet": "fluss", "min_plaettchen": 12 }
+      ] }
+    }
+  ]
+}

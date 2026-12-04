@@ -72,7 +72,6 @@ test('Felder des Kreispfads schalten ihre Karte frei: Pfad-N (See) mit Spielnumm
   assert.equal(c.unlockGames.see, 1);
   assert.equal(c.unlockGames.strassenkreuzung, undefined);
   assert.ok(c.received.has('see'));
-  assert.ok(!c.received.has('strassenkreuzung'));
 });
 
 test('Die Boxen geben ihre Karten: Box 1 Lagerhaus, Box 2 Sackgasse und Staudamm, Box 3 Meisterprüfung', () => {
@@ -87,14 +86,60 @@ test('Ohne Box 3 gibt es keine Frage nach dem Blütensammler', () => {
   assert.equal(computeSakuraCampaign(raw([sheet(1, 200)])).pending, null);
 });
 
-test('Blütensammler: mit Öffnet Box 3 steht die Wahl offen, danach ist die gewählte Karte erhalten', () => {
+test('Blütensammler: mit Öffnet Box 3 steht die Wahl offen', () => {
   const asked = computeSakuraCampaign(boxThree());
   assert.equal(asked.pending.kind, 'collector');
   assert.deepEqual([...asked.pending.options].sort(), [...COLLECTORS].sort());
-  const chosen = computeSakuraCampaign({ ...boxThree(), collector: 'gourmet' });
-  assert.equal(chosen.pending, null);
-  assert.ok(chosen.received.has('gourmet'));
-  assert.ok(!chosen.received.has('pilger'));
+  assert.equal(computeSakuraCampaign({ ...boxThree(), collector: 'gourmet' }).pending, null);
+});
+
+test('Der gewählte Blütensammler ist sofort freigeschaltet und trägt die Spielnummer der Kirschblüten', () => {
+  const c = computeSakuraCampaign({ ...boxThree(), collector: 'gourmet' });
+  assert.equal(c.unlockGames.kirschblueten, 1);
+  assert.equal(c.unlockGames.gourmet, 1);
+  for (const id of COLLECTORS.filter((x) => x !== 'gourmet')) assert.equal(c.unlockGames[id], undefined, id);
+});
+
+test('Auch eine spätere Wahl trägt die Spielnummer der Kirschblüten, nicht die der letzten Partie', () => {
+  const c = computeSakuraCampaign({ ...boxThree([sheet(2, 100)]), collector: 'haendler' });
+  assert.equal(c.unlockGames.haendler, 1);
+});
+
+test('Mit Öffnet Box 3 kommen alle fünf Blütensammler ins Spiel, auch vor der Wahl', () => {
+  for (const data of [boxThree(), { ...boxThree(), collector: 'gourmet' }]) {
+    const c = computeSakuraCampaign(data);
+    for (const id of COLLECTORS) assert.ok(c.received.has(id), id);
+  }
+});
+
+test('Ein nicht gewählter Blütensammler wird ab der Folgepartie über seine Aufgabe freigeschaltet', () => {
+  const second = sheet(2, 45);
+  const c = computeSakuraCampaign({ ...boxThree([second]), collector: 'gourmet' });
+  assert.equal(c.unlockGames.pilger, 2);
+});
+
+test('Der gewählte Blütensammler wird am Partieende nicht erneut geprüft oder bezahlt', () => {
+  const second = sheet(2, 0, (s) => { s.orders.dorf = 40; s.bonuses.kirschblueten.points = 5; });
+  const data = { ...boxThree([second]), collector: 'gourmet', gameEnds: { 2: { fills: ['gourmet'] } } };
+  const c = computeSakuraCampaign(data);
+  assert.equal(c.gameEndResults[2].spent, 0);
+  assert.equal(c.unlockGames.gourmet, 1);
+});
+
+test('Öffnet Box 2 und 3 geben auch die Karten des Bogens ins Spiel, freigeschaltet erst über ihr Feld', () => {
+  const c = computeSakuraCampaign(boxThree());
+  for (const id of [
+    'strassenkreuzung', 'geschenk', 'reiskuchen', 'sumoringer', 'umtrunk', 'reisbaeuerin', 'moossammlerin', 'teemeisterin',
+  ]) {
+    assert.ok(c.received.has(id), id);
+    assert.equal(c.unlockGames[id], undefined, id);
+  }
+  assert.ok(!c.received.has('tempel'), 'Box 4 kommt erst über den Bogen');
+});
+
+test('Vor dem Öffnen der Box sind ihre Karten des Bogens nicht im Spiel', () => {
+  const c = computeSakuraCampaign(raw([sheet(1, 0)]));
+  for (const id of ['strassenkreuzung', 'see', 'geschenk', 'gourmet']) assert.ok(!c.received.has(id), id);
 });
 
 test('Lagerhaus: wird am Partieende automatisch erfüllt, wenn die Zelle Rundum ≥18 hat', () => {
@@ -119,15 +164,15 @@ test('Meisterprüfung: Gesamtsumme ≥250 und bestätigt (10 Blüten) erfüllt s
   assert.equal(unconfirmed.boxGames[5], undefined);
 });
 
-test('Heiße Quellen geben Badende Affen; ist die Karte manuell erfüllt, öffnet sich Box 6', () => {
-  const games = [sheet(1, 500), sheet(2, 500), sheet(3, 100)];
-  const data = {
-    ...decide(raw(games), 'See', 'Brücken'), collector: 'gourmet', manualUnlocks: { badendeAffen: 3, sackgasse: 2 },
-  };
-  const c = computeSakuraCampaign(data);
+/** Heiße Quellen sind nach Spiel 2 freigeschaltet; `third` füllt das Blatt von Spiel 3. */
+const withSprings = (third, extra = {}) => ({
+  ...decide(raw([sheet(1, 500), sheet(2, 500), sheet(3, 100, third)]), 'See', 'Brücken'), collector: 'gourmet', ...extra,
+});
+
+test('Badende Affen: Zeile „abgeschlossen“ ≥6 trägt die Spielnummer automatisch ein und öffnet Box 6', () => {
+  const c = computeSakuraCampaign(withSprings((s) => { s.bonuses.heisseQuellen.points = 6; }));
   assert.equal(c.unlockGames.heisseQuellen, 2);
   assert.equal(c.unlockGames.badendeAffen, 3);
-  assert.equal(c.unlockGames.sackgasse, 2);
   assert.equal(c.boxGames[6], 3);
   assert.equal(c.nextGameNumber, 4);
   for (const id of ['bunteFahne', 'daimyo', 'kleineWolken', 'ochsenkarrenHandelsposten', 'poet', 'schiffAnlegestelle']) {
@@ -135,12 +180,20 @@ test('Heiße Quellen geben Badende Affen; ist die Karte manuell erfüllt, öffne
   }
 });
 
-test('Eine manuelle Erfüllung zählt erst ab der Partie nach Erhalt der Karte', () => {
-  const games = [sheet(1, 500), sheet(2, 500), sheet(3, 100)];
-  const data = { ...decide(raw(games), 'See', 'Brücken'), collector: 'gourmet', manualUnlocks: { badendeAffen: 2 } };
-  const c = computeSakuraCampaign(data);
+test('Badende Affen: Punkte aus Rundumaufträgen zählen nicht, eine Handeintragung auch nicht', () => {
+  const c = computeSakuraCampaign(withSprings(
+    (s) => { s.bonuses.heisseQuellen.points = 3; s.bonuses.heisseQuellen.rundum = 9; },
+    { manualUnlocks: { badendeAffen: 3 } },
+  ));
   assert.equal(c.unlockGames.badendeAffen, undefined);
   assert.equal(c.boxGames[6], undefined);
+});
+
+test('Eine manuelle Erfüllung zählt erst ab der Partie nach Erhalt der Karte', () => {
+  const early = computeSakuraCampaign({ ...boxThree([sheet(2, 100)]), collector: 'gourmet', manualUnlocks: { sackgasse: 1 } });
+  assert.equal(early.unlockGames.sackgasse, undefined);
+  const later = computeSakuraCampaign({ ...boxThree([sheet(2, 100)]), collector: 'gourmet', manualUnlocks: { sackgasse: 2 } });
+  assert.equal(later.unlockGames.sackgasse, 2);
 });
 
 test('Kalligraph: 1 freies Feld und je 10 Blüten 1 weiteres, alles auf dem Kreispfad (20 Blüten = 3 Kreuze)', () => {
@@ -271,7 +324,7 @@ test('Nach dem Öffnen von Box 5 ist die Spalte 7er-Aufträge ab der Folgepartie
 test('Aufgaben werden erst ab der Partie nach dem Erhalt der Karte geprüft (Zeitregel N+1)', () => {
   const first = sheet(1, 410, (s) => { s.orders.dorf = 50; }); // Gourmet-Aufgabe schon in Spiel 1 erreicht
   const second = sheet(2, 0, (s) => { s.orders.dorf = 50; });
-  const data = { ...decide(raw([first, second]), 'See'), collector: 'gourmet' };
+  const data = { ...decide(raw([first, second]), 'See'), collector: 'pilger' };
   const c = computeSakuraCampaign(data);
   assert.equal(c.boxGames[3], 1);
   assert.equal(c.unlockGames.gourmet, 2);
@@ -292,11 +345,10 @@ test('manualOptions: nennt die gespeicherten Folgepartien, nicht die Partie der 
   assert.deepEqual(c.manualOptions.bunteFahne, []);
 });
 
-test('manualOptions: Badende Affen erst nach den Partien, die auf Heiße Quellen folgen', () => {
-  const games = [sheet(1, 500), sheet(2, 500), sheet(3, 100)];
-  const c = computeSakuraCampaign({ ...decide(raw(games), 'See', 'Brücken'), collector: 'gourmet' });
+test('manualOptions: Badende Affen wird automatisch geprüft und ist keine Handkarte', () => {
+  const c = computeSakuraCampaign(withSprings());
   assert.equal(c.unlockGames.heisseQuellen, 2);
-  assert.deepEqual(c.manualOptions.badendeAffen, [3]);
+  assert.ok(!('badendeAffen' in c.manualOptions));
 });
 
 test('manualOptions: jede angebotene Partie wird beim Eintragen übernommen', () => {
@@ -310,4 +362,12 @@ test('manualOptions: jede angebotene Partie wird beim Eintragen übernommen', ()
       assert.equal(c.unlockGames[id], game, `${id} in Spiel ${game}`);
     }
   }
+});
+
+test('Öffnet Box 2 gibt auch See ins Spiel, wenn der Weg über Kreuzung führt', () => {
+  const c = computeSakuraCampaign(decide(raw([sheet(1, 410)]), 'Kreuzung'));
+  assert.equal(c.boxGames[2], 1);
+  assert.equal(c.unlockGames.strassenkreuzung, 1);
+  assert.equal(c.unlockGames.see, undefined);
+  assert.ok(c.received.has('see'));
 });

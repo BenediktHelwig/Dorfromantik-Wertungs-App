@@ -1,7 +1,7 @@
 <script setup>
 // Partieende: Kalligraph, Blüten-Ausgaben und Bestätigungen. Gespeichert wird nur der Eintrag, einmal.
 import { computed, reactive } from 'vue';
-import { SAKURA_ACHIEVEMENTS, taskGap } from '../../../../src/core/sakura/achievements.js';
+import { SAKURA_ACHIEVEMENTS, FILLABLE, taskGap } from '../../../../src/core/sakura/achievements.js';
 import { computeSakuraCampaign } from '../../../../src/core/sakura/campaign.js';
 import { blossomBudget } from '../../../../src/core/sakura/blossoms.js';
 import { setGameEnd } from '../../../../src/core/campaigns.js';
@@ -73,7 +73,7 @@ const store = (entry) => emit('store', setGameEnd(props.campaign, gameNumber, en
         <input type="checkbox" :checked="has('confirmed', a.id)" @change="toggle('confirmed', a.id, $event.target.checked)">
         {{ a.label }}: erfüllt ({{ a.condition }})
       </label>
-      <label v-if="budget > 0 && typeof a.gap === 'number' && a.gap > 0" class="inline">
+      <label v-if="budget > 0 && FILLABLE.includes(a.id) && a.gap > 0" class="inline">
         <input type="checkbox" :checked="has('fills', a.id)" @change="toggle('fills', a.id, $event.target.checked)">
         {{ a.label }}: {{ a.gap }} fehlende Punkte mit Blüten auffüllen
       </label>

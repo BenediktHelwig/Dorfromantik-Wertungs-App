@@ -1,5 +1,6 @@
 // Kampagnenblatt der Variante Sakura: alles wird aus den Rohdaten neu berechnet (Rohdaten-Prinzip).
-// Regeln: docs/freischaltregeln-sakura.md, docs/fortschrittsbaum-sakura.md, docs/entscheidungen.md (Schritt 3).
+// Regeln: docs/freischaltregeln-sakura.md, docs/fortschrittsbaum-sakura.md, docs/entscheidungen.md (Schritt 3;
+// Vorrang hat die Korrektur vom 30.11.2026).
 //
 // Rohdaten: Wertungsblätter, Entscheidungen im Baum (mit Spur), Wahl des Blütensammlers, Partieende-Einträge
 // (Blüten-Ausgaben, Kalligraph, Bestätigungen) und manuelle Erfüllungen. Die Partien werden in Spielreihenfolge
@@ -11,11 +12,17 @@ import { SAKURA_ACHIEVEMENTS, COLLECTORS } from './achievements.js';
 import { SAKURA_BONUSES, LOCKABLE_COLUMNS, computeSakuraTotals } from './scoresheet.js';
 import { evaluateGameEnd, starCardState } from './blossoms.js';
 
-/** Karten, die mit dem Öffnen einer Box erhalten werden. Box 4 ist nur Aufbewahrung (Inhalt über den Bogen). */
+/**
+ * Karten, die mit dem Öffnen einer Box erhalten werden. Box 4 ist nur Aufbewahrung (Inhalt über den Bogen).
+ * Die Karten des Bogens aus Box 2 und 3 sind damit im Spiel; freigeschaltet werden sie erst über ihr Feld.
+ */
 export const OPENED_WITH_BOX = Object.freeze({
   1: ['rundumauftraege', 'lagerhaus'],
-  2: ['sackgasse', 'staudamm'],
-  3: ['kirschblueten', 'meisterpruefung'],
+  2: ['sackgasse', 'staudamm', 'strassenkreuzung', 'see'],
+  3: [
+    'kirschblueten', 'meisterpruefung', ...COLLECTORS,
+    'geschenk', 'reiskuchen', 'sumoringer', 'umtrunk', 'reisbaeuerin', 'moossammlerin', 'teemeisterin',
+  ],
   5: ['dekretDesKaisers', 'dorfUndReis', 'kirschbaumUndDorf', 'reisUndKirschbaum'],
   6: ['bunteFahne', 'daimyo', 'kleineWolken', 'ochsenkarrenHandelsposten', 'poet', 'schiffAnlegestelle'],
 });
@@ -56,7 +63,6 @@ export function computeSakuraCampaign({
     for (const [box, ids] of Object.entries(OPENED_WITH_BOX)) if (before(boxGames[box], n)) ids.forEach((id) => received.add(id));
     for (const card of NODE_CARDS) if (before(unlockGames[card.id], n)) received.add(card.id);
     if (before(unlockGames.heisseQuellen, n)) received.add('badendeAffen');
-    if (collector && before(boxGames[3], n)) received.add(collector);
     return received;
   };
   const columnsAt = (n) => ({ rundum: before(boxGames[1], n), sieben: before(boxGames[5], n) });
@@ -111,7 +117,11 @@ export function computeSakuraCampaign({
       }
     }
     if (boxGames[1] !== undefined) unlockGames.rundumauftraege = boxGames[1];
-    if (boxGames[3] !== undefined) unlockGames.kirschblueten = boxGames[3];
+    if (boxGames[3] !== undefined) {
+      unlockGames.kirschblueten = boxGames[3];
+      // Der mit den Kirschblüten gewählte Blütensammler ist ohne Aufgabe frei, mit derselben Spielnummer.
+      if (collector) unlockGames[collector] = boxGames[3];
+    }
     for (const id of applied.fulfilled) unlockGames[id] ??= n;
     const received = receivedAt(n);
     for (const id of MANUAL_CARDS) {

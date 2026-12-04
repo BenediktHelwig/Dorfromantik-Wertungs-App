@@ -212,3 +212,43 @@ Diese Punkte füllen Lücken im Text. Weichen sie von deinem Spiel ab, bitte mel
 - **Der Server prüft nur das Rohdaten-Prinzip:** Er nimmt genau die Felder aus `src/core/campaigns.js` an und lehnt
   Änderungen an beendeten Kampagnen ab. Die Spielregeln prüft der Kern in der Oberfläche; Inhalte der Blätter und
   Entscheidungen prüft der Server nicht.
+
+## 30.11.2026 – Korrektur Sakura-Freischaltung
+
+Anlass: Der gewählte Blütensammler bekam nur ein Kreuz, keine Spielnummer. Grundlage sind
+`Sakura-Freischaltung.md`, `sakura_freischaltung.json` und Benedikts Antworten. Dieser Abschnitt geht
+`freischaltregeln-sakura.md` und den Entscheidungen zu Schritt 3 vor.
+
+### 1. Gewählter Blütensammler
+- **Entscheidung:** Die mit den Kirschblüten gewählte Karte (Gourmet, Pilger, Koi-Kennerin, Händler oder
+  Vogelfreundin) ist ohne Aufgabe freigeschaltet und trägt dieselbe Spielnummer wie die Kirschblüten.
+- **Grund:** Antwort von Benedikt.
+
+### 2. Karten kommen mit der Box ins Spiel
+- **Entscheidung:** Mit „Öffnet Box 3“ erhalten alle fünf Blütensammler ihr Kreuz. Die nicht gewählten werden
+  über ihre Aufgabe freigeschaltet. Auch die Karten des Bogens bekommen ihr Kreuz mit der Box: Straßenkreuzung
+  und See (Box 2), Geschenk, Reiskuchen, Sumoringer, Umtrunk, Reisbäuerin, Moossammlerin und Teemeisterin
+  (Box 3). Die Spielnummer kommt erst mit dem ausgekreuzten Feld. Box 4 bleibt unverändert.
+- **Grund:** `Sakura-Freischaltung.md`, Abschnitt „Wann kommen diese ins Spiel“.
+
+### 3. Heiße Quellen und Badende Affen
+- **Entscheidung:** Heiße Quellen haben im Wertungsblatt zwei Zeilen: „abgeschlossen = 3“ und „3 je angrenzendem
+  Rundumauftrag“. Steht in der ersten Zeile ≥6, trägt die App bei Badende Affen die Spielnummer selbst ein
+  und Box 6 öffnet sich. Die zweite Zeile zählt dafür nicht.
+- **Grund:** Antwort von Benedikt; die bisherige Handeintragung war ein Fehler.
+
+### 4. Auffüllen mit Blüten nur bei den Blütensammlern
+- **Entscheidung:** Fehlende Punkte lassen sich nur bei Gourmet, Pilger, Koi-Kennerin, Händler und
+  Vogelfreundin mit Blüten auffüllen. Das ersetzt Entscheidung 5 zu Schritt 3, soweit sie jede Karte mit
+  Punktewert nennt; der freie Betrag für Sonderplättchen bleibt. Die Meisterprüfung verlangt ≥250 Punkte
+  und zusätzlich 10 Blüten, fehlende Punkte lassen sich nicht kaufen. Das ersetzt auch die Auslegung zur
+  Meisterprüfung in Schritt 3.
+- **Grund:** Antwort von Benedikt.
+
+### 5. Ochsenkarren und Handelsposten
+- **Entscheidung:** Gesamtsumme ≥200 (bisher 300) und Straße ≥12 Plättchen.
+- **Grund:** Antwort von Benedikt.
+
+### 6. Bestätigt, ohne Änderung
+- **Lagerhaus:** Zelle Rundum der Zeile Aufträge ≥18 (das „> 18“ in `Sakura-Freischaltung.md` meint das).
+- **Poet:** genau 18 Punkte mit Tempeln (drei Tempel mit je 6 Punkten).

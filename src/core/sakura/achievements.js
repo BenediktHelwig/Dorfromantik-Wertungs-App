@@ -1,5 +1,6 @@
 // Erfolgsliste Sakura ("Eure Erfolge", 41 Einträge wie auf dem Kampagnenbogen).
-// Quelle: docs/freischaltregeln-sakura.md, docs/entscheidungen.md (Schritt 3, Punkt 2).
+// Quelle: docs/freischaltregeln-sakura.md, docs/entscheidungen.md (Schritt 3, Punkt 2; Vorrang hat die
+// Korrektur vom 30.11.2026).
 //
 // Art der Freischaltung (kind):
 //   direct  – kommt direkt mit dem Öffnen der Box (Rundumaufträge, Kirschblüten)
@@ -9,7 +10,8 @@
 //   confirm – teil-auto: die App prüft den Zahlenteil, der Spieler bestätigt den Rest
 //   manual  – der Spieler bestätigt selbst ("Erfüllt")
 // Die Karte wird frei, sobald sie erhalten ist (siehe OPENED_WITH_BOX in campaign.js); die Aufgabe wird erst ab
-// der Partie nach dem Erhalt geprüft.
+// der Partie nach dem Erhalt geprüft. Ausnahme: der mit den Kirschblüten gewählte Blütensammler ist sofort
+// freigeschaltet (Entscheidung 30.11.2026).
 
 import { computeSakuraTotals, columnTotal } from './scoresheet.js';
 
@@ -41,7 +43,7 @@ export const SAKURA_ACHIEVEMENTS = Object.freeze([
   { id: 'sumoringer', label: 'Sumoringer', box: 3, kind: 'node', node: 'Sumoringer', condition: 'Feld auf dem Blütenpfad ausgekreuzt' },
   { id: 'umtrunk', label: 'Umtrunk', box: 3, kind: 'node', node: 'Umtrunk', condition: 'Feld auf dem Blütenpfad ausgekreuzt (*)' },
   // Box 4 (nur Aufbewahrung, der Inhalt kommt über den Bogen)
-  { id: 'badendeAffen', label: 'Badende Affen', box: 4, kind: 'manual', condition: '≥6 P durch abgeschlossene Heiße Quellen (ohne angrenzende Rundumaufträge)' },
+  { id: 'badendeAffen', label: 'Badende Affen', box: 4, kind: 'auto', condition: '≥6 P in der Zeile „Heiße Quellen abgeschlossen“ (ohne angrenzende Rundumaufträge)' },
   { id: 'bruecken', label: 'Brücken', box: 4, kind: 'node', node: 'Brücken', condition: 'Feld „Brücken“ ausgekreuzt' },
   { id: 'einsiedler', label: 'Einsiedler', box: 4, kind: 'node', node: 'Einsiedler', condition: 'Feld „Einsiedler“ ausgekreuzt' },
   { id: 'fujiyama', label: 'Fujiyama', box: 4, kind: 'node', node: 'Fujiyama', condition: 'Feld „Fujiyama“ ausgekreuzt' },
@@ -61,7 +63,7 @@ export const SAKURA_ACHIEVEMENTS = Object.freeze([
   { id: 'bunteFahne', label: 'Bunte Fahne', box: 6, kind: 'manual', condition: '≥30 P durch ein abgeschlossenes Fahnengebiet' },
   { id: 'daimyo', label: 'Daimyo', box: 6, kind: 'auto', condition: '≥169 P durch Aufträge (ganze Zeile, inkl. Rundum und 7er)' },
   { id: 'kleineWolken', label: 'Kleine Wolken', box: 6, kind: 'auto', condition: 'Gesamtsumme ≥300' },
-  { id: 'ochsenkarrenHandelsposten', label: 'Ochsenkarren und Handelsposten', box: 6, kind: 'confirm', condition: 'Gesamtsumme ≥300 und Straße ≥12 Plättchen (bestätigen)' },
+  { id: 'ochsenkarrenHandelsposten', label: 'Ochsenkarren und Handelsposten', box: 6, kind: 'confirm', condition: 'Gesamtsumme ≥200 und Straße ≥12 Plättchen (bestätigen)' },
   { id: 'poet', label: 'Poet', box: 6, kind: 'auto', condition: 'Genau 18 P mit Tempeln' },
   { id: 'schiffAnlegestelle', label: 'Schiff und Anlegestelle', box: 6, kind: 'confirm', condition: 'Gesamtsumme ≥200 und Fluss ≥12 Plättchen (bestätigen)' },
 ]);
@@ -69,12 +71,16 @@ export const SAKURA_ACHIEVEMENTS = Object.freeze([
 /** Die fünf Blütensammler zur Auswahl (die Teemeisterin ist nur über den Blütenpfad zu haben). */
 export const COLLECTORS = Object.freeze(['gourmet', 'haendler', 'koiKennerin', 'pilger', 'vogelfreundin']);
 
+/** Nur bei diesen Karten lassen sich fehlende Punkte mit Blüten auffüllen (Entscheidung 30.11.2026). */
+export const FILLABLE = COLLECTORS;
+
 const tempelPoints = (sheet) => (sheet.bonuses.tempel.unlocked ? sheet.bonuses.tempel.points : 0);
 const missing = (needed, value) => Math.max(0, needed - value);
+const springPoints = (sheet) => (sheet.bonuses.heisseQuellen.unlocked ? sheet.bonuses.heisseQuellen.points : 0);
 
 /**
  * Aufgaben mit Punktewert: fehlende Punkte aus dem Wertungsblatt (0 = erfüllt, `null` = nicht mehr
- * auffüllbar). Mit Blüten lässt sich die Lücke 1:1 schließen.
+ * erreichbar). Mit Blüten lässt sich die Lücke nur bei den Karten aus FILLABLE schließen (1 Blüte = 1 Punkt).
  * @type {Record<string, (sheet: object) => number|null>}
  */
 const TASKS = {
@@ -88,14 +94,15 @@ const TASKS = {
   dekretDesKaisers: (s) => missing(12, tempelPoints(s)),
   daimyo: (s) => missing(169, computeSakuraTotals(s).s1),
   kleineWolken: (s) => missing(300, computeSakuraTotals(s).total),
-  ochsenkarrenHandelsposten: (s) => missing(300, computeSakuraTotals(s).total),
+  ochsenkarrenHandelsposten: (s) => missing(200, computeSakuraTotals(s).total),
+  badendeAffen: (s) => missing(6, springPoints(s)), // nur die Zeile „abgeschlossen“
   schiffAnlegestelle: (s) => missing(200, computeSakuraTotals(s).total),
   poet: (s) => (tempelPoints(s) > 18 ? null : 18 - tempelPoints(s)), // genau 18
 };
 
 /**
  * Fehlende Punkte der Aufgabe einer Karte.
- * @returns {number|null|undefined} 0 = erfüllt, null = nicht mehr auffüllbar, undefined = keine Punkteaufgabe
+ * @returns {number|null|undefined} 0 = erfüllt, null = nicht mehr erreichbar, undefined = keine Punkteaufgabe
  */
 export function taskGap(id, sheet) {
   return TASKS[id]?.(sheet);

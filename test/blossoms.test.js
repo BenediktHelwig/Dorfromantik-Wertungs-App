@@ -53,41 +53,50 @@ test('Nur erhaltene und noch nicht erfüllte Karten werden geprüft', () => {
 });
 
 test('Blüten füllen fehlende Punkte nur auf, wenn der Spieler es wählt (1 Blüte = 1 Punkt)', () => {
-  const set = (s) => { s.orders.rundum = 15; };
-  assert.deepEqual(evaluate({ blossoms: 5, set, received: ['lagerhaus'] }).fulfilled, []);
-  const r = evaluate({ blossoms: 5, set, received: ['lagerhaus'], entry: { fills: ['lagerhaus'] } });
-  assert.deepEqual(r.fulfilled, ['lagerhaus']);
+  const set = (s) => { s.orders.dorf = 42; };
+  assert.deepEqual(evaluate({ blossoms: 5, set, received: ['gourmet'] }).fulfilled, []);
+  const r = evaluate({ blossoms: 5, set, received: ['gourmet'], entry: { fills: ['gourmet'] } });
+  assert.deepEqual(r.fulfilled, ['gourmet']);
   assert.equal(r.spent, 3);
   assert.deepEqual(r.errors, []);
 });
 
 test('Auffüllen über das Budget hinaus ist ein Fehler und erfüllt die Karte nicht', () => {
   const r = evaluate({
-    blossoms: 5, set: (s) => { s.orders.rundum = 10; }, received: ['lagerhaus'], entry: { fills: ['lagerhaus'] },
+    blossoms: 5, set: (s) => { s.orders.dorf = 35; }, received: ['gourmet'], entry: { fills: ['gourmet'] },
   });
   assert.match(r.errors.join('\n'), /Budget/);
   assert.deepEqual(r.fulfilled, []);
 });
 
-test('Auffüllen gilt für jede Karte mit Punktewert, hier ein Blütensammler (Gourmet 45: Dorf Aufträge + Fahne)', () => {
-  const r = evaluate({
-    blossoms: 5, set: (s) => { s.orders.dorf = 35; s.flags.dorf = 5; }, received: ['gourmet'], entry: { fills: ['gourmet'] },
-  });
-  assert.deepEqual(r.fulfilled, ['gourmet']);
-  assert.equal(r.spent, 5);
+test('Auffüllen geht bei jedem der fünf Blütensammler', () => {
+  const cases = [
+    ['gourmet', 'dorf', 45], ['haendler', 'strasse', 40], ['koiKennerin', 'fluss', 40],
+    ['pilger', 'kirschbaum', 45], ['vogelfreundin', 'reis', 45],
+  ];
+  for (const [id, column, min] of cases) {
+    const r = evaluate({ blossoms: 5, set: (s) => { s.orders[column] = min - 5; }, received: [id], entry: { fills: [id] } });
+    assert.deepEqual(r.fulfilled, [id], id);
+    assert.equal(r.spent, 5, id);
+  }
 });
 
-test('Ein nicht gewählter Blütensammler wird nicht geprüft', () => {
+test('Alle anderen Karten lassen sich nicht mit Blüten auffüllen', () => {
+  const others = [
+    'lagerhaus', 'badendeAffen', 'meisterpruefung', 'dekretDesKaisers', 'daimyo', 'kleineWolken',
+    'ochsenkarrenHandelsposten', 'schiffAnlegestelle', 'poet',
+  ];
+  for (const id of others) {
+    const r = evaluate({ blossoms: 50, received: [id], entry: { fills: [id], confirmed: [id] } });
+    assert.match(r.errors.join('\n'), /nicht mit Blüten auffüllen/, id);
+    assert.deepEqual(r.fulfilled, [], id);
+    assert.equal(r.spent, 0, id);
+  }
+});
+
+test('Ein nicht erhaltener Blütensammler wird nicht geprüft', () => {
   const r = evaluate({ set: (s) => { s.orders.kirschbaum = 60; }, received: ['gourmet'] });
   assert.ok(!r.fulfilled.includes('pilger'));
-});
-
-test('Poet: bis genau 18 auffüllen; über 18 Punkten mit Tempeln gibt es nichts aufzufüllen', () => {
-  const r = evaluate({ blossoms: 3, set: (s) => { s.bonuses.tempel.points = 15; }, received: ['poet'], entry: { fills: ['poet'] } });
-  assert.deepEqual(r.fulfilled, ['poet']);
-  assert.equal(r.spent, 3);
-  const over = evaluate({ blossoms: 3, set: (s) => { s.bonuses.tempel.points = 19; }, received: ['poet'], entry: { fills: ['poet'] } });
-  assert.match(over.errors.join('\n'), /Poet/);
 });
 
 test('Meisterprüfung: Gesamtsumme ≥250, der Spieler bestätigt, 10 Blüten werden abgezogen', () => {
@@ -101,21 +110,23 @@ test('Meisterprüfung: Gesamtsumme ≥250, der Spieler bestätigt, 10 Blüten we
   assert.deepEqual(poor.fulfilled, []);
 });
 
-test('Meisterprüfung mit Auffüllen: fehlende Punkte plus 10 Blüten', () => {
+test('Meisterprüfung: unter 250 Punkten wird sie auch mit Bestätigung nicht erfüllt und kostet nichts', () => {
   const r = evaluate({
-    blossoms: 30, set: (s) => { s.orders.kirschbaum = 210; }, received: ['meisterpruefung'],
-    entry: { confirmed: ['meisterpruefung'], fills: ['meisterpruefung'] },
+    blossoms: 11, set: (s) => { s.orders.kirschbaum = 238; }, received: ['meisterpruefung'],
+    entry: { confirmed: ['meisterpruefung'] },
   });
-  assert.deepEqual(r.fulfilled, ['meisterpruefung']);
-  assert.equal(r.spent, 20); // Gesamtsumme 240 (Blüten zählen als Punkte): 10 fehlen, dazu 10 für die Prüfung
+  assert.deepEqual(r.fulfilled, []); // 238 + 11 gesammelte Blüten = 249
+  assert.equal(r.spent, 0);
 });
 
 test('Teil-auto (Ochsenkarren, Schiff): der Zahlenteil allein genügt nicht, der Spieler muss bestätigen', () => {
-  const set = (s) => { s.orders.kirschbaum = 300; };
-  assert.deepEqual(evaluate({ set, received: ['ochsenkarrenHandelsposten'] }).fulfilled, []);
-  const r = evaluate({ set, received: ['ochsenkarrenHandelsposten'], entry: { confirmed: ['ochsenkarrenHandelsposten'] } });
-  assert.deepEqual(r.fulfilled, ['ochsenkarrenHandelsposten']);
-  assert.equal(r.spent, 0);
+  const set = (s) => { s.orders.kirschbaum = 200; };
+  for (const id of ['ochsenkarrenHandelsposten', 'schiffAnlegestelle']) {
+    assert.deepEqual(evaluate({ set, received: [id] }).fulfilled, [], id);
+    const r = evaluate({ set, received: [id], entry: { confirmed: [id] } });
+    assert.deepEqual(r.fulfilled, [id], id);
+    assert.equal(r.spent, 0, id);
+  }
 });
 
 test('Blütenpfad: 1 Blüte je Stern', () => {

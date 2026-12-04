@@ -57,7 +57,10 @@ function syncSheet() {
   const open = props.campaign ? result.value.unlockedForNext : { bonusIds: [], columns: [] };
   for (const [id, bonus] of Object.entries(sheet.value.bonuses)) {
     bonus.unlocked = open.bonusIds.includes(id);
-    if (!bonus.unlocked) bonus.points = 0;
+    if (!bonus.unlocked) {
+      bonus.points = 0;
+      if ('rundum' in bonus) bonus.rundum = 0;
+    }
   }
   for (const column of Object.keys(sheet.value.columns)) {
     sheet.value.columns[column] = open.columns.includes(column);
@@ -164,6 +167,10 @@ const end = () => persist(endCampaign(props.campaign, today()));
                 <NumberField
                   :label="`${b.label} (${b.hint})`" :value="sheet.bonuses[b.id].points" :disabled="!sheet.bonuses[b.id].unlocked"
                   @update="(v) => sheet.bonuses[b.id].points = v"
+                />
+                <NumberField
+                  v-if="b.second" :label="`${b.second.label} (${b.second.hint})`" :value="sheet.bonuses[b.id][b.second.key]"
+                  :disabled="!sheet.bonuses[b.id].unlocked" @update="(v) => sheet.bonuses[b.id][b.second.key] = v"
                 />
               </div>
             </div>

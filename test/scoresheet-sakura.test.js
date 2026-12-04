@@ -72,6 +72,32 @@ test('Spaltensumme für die Blütensammler: Aufträge plus Fahne (bzw. längste 
   assert.equal(columnTotal(s, 'strasse'), 32);
 });
 
+test('Heiße Quellen haben zwei Zeilen: „abgeschlossen“ und „je angrenzendem Rundumauftrag“, beide zählen', () => {
+  const s = open();
+  assert.equal(s.bonuses.heisseQuellen.rundum, 0);
+  s.bonuses.heisseQuellen.points = 6;
+  s.bonuses.heisseQuellen.rundum = 9;
+  assert.equal(computeSakuraTotals(s).s3, 15);
+  assert.equal(SAKURA_BONUSES.find((b) => b.id === 'heisseQuellen').second.key, 'rundum');
+});
+
+test('Heiße Quellen: ein gespeichertes Blatt ohne die zweite Zeile bleibt gültig', () => {
+  const s = open();
+  s.bonuses.heisseQuellen = { unlocked: true, points: 9 };
+  assert.deepEqual(validateSakuraSheet(s), []);
+  assert.equal(computeSakuraTotals(s).s3, 9);
+});
+
+test('Heiße Quellen: die zweite Zeile ist eine ganze Zahl ≥ 0 und vor der Freischaltung 0', () => {
+  const bad = open();
+  bad.bonuses.heisseQuellen.rundum = -3;
+  assert.equal(validateSakuraSheet(bad).length, 1);
+  const locked = fresh();
+  locked.bonuses.heisseQuellen.rundum = 3;
+  assert.match(validateSakuraSheet(locked).join('\n'), /Heiße Quellen.*nicht freigespielt/);
+  assert.equal(computeSakuraTotals(locked).s3, 0);
+});
+
 test('Ein gültiges Blatt hat keine Fehler', () => {
   assert.deepEqual(validateSakuraSheet(open()), []);
 });
